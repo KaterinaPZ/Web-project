@@ -9,7 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = trim($_POST["email"] ?? "");
     $pass = $_POST["password"] ?? "";
 
-    $st = $conn->prepare("SELECT id, password FROM users WHERE email = ? LIMIT 1");
+    $st = $conn->prepare("SELECT id,name, password FROM users WHERE email = ? LIMIT 1");
     $st->bind_param("s", $email);
     $st->execute();
     $user = $st->get_result()->fetch_assoc();
@@ -18,6 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Грешен email или парола.";
     } else {
         $_SESSION["user_id"] = (int)$user["id"];
+        $_SESSION["username"] = $user["name"];
         flash_set("success", "Успешен вход!");
         header("Location: /alumni_club/clubs/index.php");
         exit;

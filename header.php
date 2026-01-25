@@ -42,6 +42,18 @@ if ($uid !== null) {
 
     <div class="collapse navbar-collapse" id="navMain">
       <div class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
+        <a class="btn nav-pill btn-sm" href="/alumni_club/chat/index.php">
+          <i class="fa-solid fa-chat me-1"></i> Chat
+        </a>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
+        <a class="btn nav-pill btn-sm" href="/alumni_club/events/index.php">
+          <i class="fa-solid fa-events me-1"></i> Events
+        </a>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
         <a class="btn nav-pill btn-sm" href="/alumni_club/clubs/index.php">
           <i class="fa-solid fa-people-group me-1"></i> Клубове
         </a>

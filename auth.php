@@ -14,6 +14,9 @@ function require_login(): void {
 function current_user_id(): ?int {
     return empty($_SESSION["user_id"]) ? null : (int)$_SESSION["user_id"];
 }
+function current_user_username(){
+    return empty($_SESSION["username"]) ? null : $_SESSION["username"];
+}
 
 function flash_set(string $type, string $msg): void {
     $_SESSION["flash"] = ["type" => $type, "msg" => $msg];
