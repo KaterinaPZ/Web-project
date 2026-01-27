@@ -11,9 +11,9 @@ $selectedUser = '';
 if (isset($_GET['user'])) {
     $selectedUser = $_GET['user'];
     $selectedUser    = mysqli_real_escape_string($conn, $selectedUser);
-    $showChatBox = true; // Set to true only when a user is selected
+    $showChatBox = true;
 } else {
-    $showChatBox = false; // Set to false initially
+    $showChatBox = false;
 }
 
 
@@ -24,7 +24,6 @@ if (isset($_GET['user'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Real-time Chat</title>
     <link href="/alumni_club/assets/chat_style.css" rel="stylesheet">
 
 </head>
@@ -33,12 +32,23 @@ if (isset($_GET['user'])) {
     <div class="account-info">
         <div class="welcome">
             <h2>Welcome, <?php echo ucfirst($username); ?>!</h2>
+
+            <div class="notification-wrapper">
+                <button class="bell-btn" id="notification-btn">
+                    🔔
+                    <span class="badge" id="notification-badge">0</span>
+                </button>
+
+                <div class="notification-dropdown" id="notification-dropdown">
+                    <ul id="notification-list"></ul>
+                </div>
+            </div>
         </div>
+    </div>
         <div class="user-list">
             <h2>Select a User to Chat With:</h2>
             <ul>
                 <?php
-                // Fetch all users except the current user
                 $sql = "SELECT name FROM users WHERE name != '$username'";
                 $result = $conn->query($sql);
                 if ($result->num_rows > 0) {
@@ -60,7 +70,6 @@ if (isset($_GET['user'])) {
             <button class="close-btn" onclick="closeChat()">✖</button>
         </div>
         <div class="chat-box-body" id="chat-box-body">
-            <!-- Chat messages will be loaded here -->
         </div>
         <form class="chat-form" id="chat-form">
             <input type="hidden" id="sender" value="<?php echo $username; ?>">
@@ -79,16 +88,16 @@ if (isset($_GET['user'])) {
 
     function closeChat() {
         document.getElementById("chat-box").style.display = "none";
+        window.location.href = "/alumni_club/chat/index.php";
     }
 
 
-    // Function to toggle chat box visibility
     function toggleChatBox() {
     var chatBox = document.getElementById("chat-box");
     if (chatBox.style.display === "none") {
-        chatBox.style.display = "block"; // Show the chat box
+        chatBox.style.display = "block";
     } else {
-        chatBox.style.display = "none"; // Hide the chat box
+        chatBox.style.display = "none";
     }
 }
 
@@ -108,8 +117,47 @@ function fetchMessages() {
             });
         }
 
+        function fetchNotifications() {
+            $.ajax({
+                url: 'fetch_notifications.php',
+                dataType: 'json',
+                success: function(data) {
+                    let badge = $('#notification-badge');
+                    let list  = $('#notification-list');
 
-        // Function to scroll the chat box to the bottom
+                    list.empty();
+                    if (data.count === 0) {
+                        $('#notification-list').html('<li style="padding:10px;">No notifications</li>');
+                    }
+                    if (data.count > 0) {
+                        badge.text(data.count).show();
+
+                        data.notifications.forEach(n => {
+                            list.append(`
+                                <li>
+                                    <a href="?user=${n.sender}">
+                                        ${n.sender} (${n.unread_count})
+                                    </a>
+                                </li>
+                            `);
+                        });
+
+                    } else {
+                        badge.hide();
+                    }
+                }
+            });
+        }
+
+        $('#notification-btn').on('click', function (e) {
+            e.stopPropagation();
+            $('#notification-dropdown').toggle();
+        });
+
+        $(document).on('click', function () {
+            $('#notification-dropdown').hide();
+        });
+
         function scrollChatToBottom() {
             var chatBox = $('#chat-box-body');
             chatBox.scrollTop(chatBox.prop("scrollHeight"));
@@ -117,14 +165,13 @@ function fetchMessages() {
 
 
         $(document).ready(function() {
-            // Fetch messages every 3 seconds
 
             fetchMessages();
+            fetchNotifications();
             setInterval(fetchMessages, 3000);
+            setInterval(fetchNotifications, 3000);
         });
 
-
-            // Submit the chat message
             $('#chat-form').submit(function(e) {
             e.preventDefault();
             var sender = $('#sender').val();
@@ -137,11 +184,11 @@ function fetchMessages() {
                 data: {sender: sender, receiver: receiver, message: message},
                 success: function() {
                     $('#message').val('');
-                    fetchMessages(); // Fetch messages after submitting
+                    fetchMessages();
                 }
             });
 
-            });
+        });
 
 
 </script>

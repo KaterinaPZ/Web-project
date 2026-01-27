@@ -12,7 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $receiver = $_POST['receiver'];
     $message = $_POST['message'];
 
-    $sql = "INSERT INTO chat_messages (sender, receiver, message) VALUES ('$sender', '$receiver', '$message')";
+    $sql = "INSERT INTO chat_messages (sender, receiver, message, is_read) VALUES ('$sender', '$receiver', '$message', 0)";
     $conn->query($sql);
     $conn->close();
 }
