@@ -79,12 +79,12 @@ if ($only_mine && $uid !== null) {
 </form>
 
 <div class="row g-3">
-<?php while ($c = $res->fetch_assoc()): 
-  // 1. Дефинираме ID на текущото събитие
+<?php while ($c = $res->fetch_assoc()):
+
     $current_event_id = $c['id'];
     $is_member = false;
+    $is_owner = ($uid !== null && (int)$c["owner_id"] === $uid);
 
-    // 2. Проверяваме само ако има логнат потребител
     if ($uid) {
         $check_stmt = $conn->prepare("SELECT 1 FROM event_members WHERE event_id = ? AND user_id = ? LIMIT 1");
         $check_stmt->bind_param("ii", $current_event_id, $uid);
@@ -93,7 +93,7 @@ if ($only_mine && $uid !== null) {
     }
   ?>
   <div class="col-md-6">
-    <?php if ($uid): // Показваме бутони само ако потребителят е влязъл ?>
+    <?php if ($uid && ($uid != $is_owner)): ?>
         <?php if ($is_member): ?>
           <form action="leave.php" method="POST">
             <input type="hidden" name="event_id" value="<?= $current_event_id ?>">
@@ -105,6 +105,11 @@ if ($only_mine && $uid !== null) {
             <button type="submit" class="btn btn-success btn-sm">Присъедини се</button>
           </form>
         <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($uid && ($uid == $is_owner)): ?>
+      <a class="btn btn-soft btn-sm" href="/alumni_club/events/edit_event.php?id=<?= (int)$current_event_id ?>">
+            <i class="fa-solid me-1"></i> Редактирай евент
+      </a>
     <?php endif; ?>
     <div class="card card-hover h-100">
       <div class="card-body">

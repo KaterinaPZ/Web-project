@@ -11,14 +11,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $name = trim($_POST["name"] ?? "");
     $desc = trim($_POST["description"] ?? "");
     $evdate = trim($_POST['evdate'] ?? "");
-	$place = trim($_POST['place'] ?? "");
-	$time = trim($_POST['appt'] ?? "");
+	  $place = trim($_POST['place'] ?? "");
+	  $time = trim($_POST['appt'] ?? "");
 
     if ($name === "") {
         $error = "Името е задължително.";
     } else {
         $st = $conn->prepare("INSERT INTO events (name, info, owner_id, date, place, time) VALUES (?, ?, ?, ?, ?, ?)");
-        $st->bind_param("ssisss", $name, $desc, $uid, $evdate, $place, $time);
+        $st->bind_param("sssssi", $name, $desc, $evdate, $place, $time, $uid);
         $st->execute();
 
         $event_id = $conn->insert_id;

@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['event_id'])) {
         flash_set("danger", "Възникна грешка.");
     }
 
-    header("Location: " . $_SERVER['HTTP_REFERER']); // Връща потребителя обратно
+     header("Location: /alumni_club/events/index.php");
     exit;
 }
 
