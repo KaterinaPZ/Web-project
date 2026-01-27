@@ -5,10 +5,8 @@ require_login();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['event_id'])) {
     $event_id = (int)$_POST['event_id'];
-    $user_id = current_user_id(); // Вземаме ID-то на логнатия потребител
+    $user_id = current_user_id();
 
-    // Първо проверяваме дали потребителят вече не е в този клуб
-    // Таблицата има уникален индекс uniq_club_user за тази цел
     $stmt = $conn->prepare("INSERT IGNORE INTO event_members (event_id, user_id) VALUES (?, ?)");
     $stmt->bind_param("ii", $event_id, $user_id);
 
